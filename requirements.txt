@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+asyncpg
+redis
+pydantic
+pydantic-settings
+python-dotenv
+pytest
+pytest-asyncio
+httpx
+orjson
+mcp
