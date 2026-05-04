@@ -11,8 +11,7 @@ async def health_check():
         "postgres": "disconnected",
         "redis": "disconnected"
     }
-    
-    # Check Postgres
+
     try:
         if Database.pool:
             async with Database.pool.acquire() as conn:
@@ -21,8 +20,7 @@ async def health_check():
     except Exception as e:
         status["postgres"] = f"error: {str(e)}"
         status["status"] = "error"
-        
-    # Check Redis
+
     try:
         if Database.redis_client:
             await Database.redis_client.ping()

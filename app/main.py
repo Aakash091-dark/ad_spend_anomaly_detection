@@ -11,7 +11,6 @@ load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 🔌 Startup
     await Database.connect()
 
     async with Database.pool.acquire() as conn:

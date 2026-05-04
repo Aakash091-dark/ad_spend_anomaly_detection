@@ -5,7 +5,6 @@ from api.deps import verify_api_key
 
 router = APIRouter()
 
-
 @router.post("/costs/ingest")
 async def ingest(data: CostIngestRequest, _: str = Depends(verify_api_key)):
     return await ingest_cost(data)

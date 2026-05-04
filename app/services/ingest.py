@@ -5,8 +5,6 @@ from services.anomaly import detect_anomaly
 
 async def ingest_cost(data):
     async with Database.pool.acquire() as conn:
-
-        # Insert / Upsert
         await conn.execute("""
             INSERT INTO campaign_costs 
             (campaign_id, network, date, spend, impressions, clicks, conversions)
@@ -27,7 +25,6 @@ async def ingest_cost(data):
             data.conversions
         )
 
-        # Fetch previous 7 records
         rows = await conn.fetch("""
             SELECT spend FROM campaign_costs
             WHERE campaign_id=$1 AND network=$2 AND date < $3

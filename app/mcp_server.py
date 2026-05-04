@@ -6,7 +6,6 @@ from datetime import date
 import json
 import sys
 
-# 🔧 Fix encoding (Windows issue)
 if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
@@ -14,19 +13,12 @@ if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
 
 load_dotenv()
 
-# Initialize MCP server
 mcp = FastMCP("AdSpendAnomalyDetection")
 
-
-# ✅ Helper: ensure DB connection
 async def ensure_db():
     if Database.pool is None:
         await Database.connect()
 
-
-# =========================
-# 📊 RESOURCE: COST HISTORY
-# =========================
 @mcp.resource("costs://{campaign_id}")
 async def get_cost_history(campaign_id: str):
     """Historical campaign spend data"""
@@ -57,10 +49,6 @@ async def get_cost_history(campaign_id: str):
 
         return {"data": result}
 
-
-# =========================
-# 🚨 RESOURCE: ANOMALIES
-# =========================
 @mcp.resource("anomalies://report")
 async def get_anomaly_report():
     """Full anomaly report"""
@@ -86,10 +74,6 @@ async def get_anomaly_report():
 
         return {"data": result}
 
-
-# =========================
-# 📈 TOOL: FETCH COSTS
-# =========================
 @mcp.tool()
 async def fetch_daily_costs(
     campaign_id: str,
@@ -129,10 +113,6 @@ async def fetch_daily_costs(
 
         return {"data": result}
 
-
-# =========================
-# 🚨 TOOL: ACTIVE ANOMALIES
-# =========================
 @mcp.tool()
 async def list_active_anomalies(limit: int = 10):
     """List unacknowledged anomalies"""
@@ -159,10 +139,6 @@ async def list_active_anomalies(limit: int = 10):
 
         return {"data": result}
 
-
-# =========================
-# ✅ TOOL: ACKNOWLEDGE
-# =========================
 @mcp.tool()
 async def acknowledge_anomaly(anomaly_id: int):
     """Acknowledge an anomaly"""
@@ -181,7 +157,6 @@ async def acknowledge_anomaly(anomaly_id: int):
         if result == "UPDATE 0":
             return {"status": "not_found", "id": anomaly_id}
 
-    # 🔥 Invalidate Redis cache if exists
     if getattr(Database, "redis_client", None):
         keys = await Database.redis_client.keys("anomalies:*")
         if keys:
@@ -189,9 +164,5 @@ async def acknowledge_anomaly(anomaly_id: int):
 
     return {"status": "acknowledged", "id": anomaly_id}
 
-
-# =========================
-# ▶️ RUN SERVER
-# =========================
 if __name__ == "__main__":
     mcp.run(transport="stdio")
