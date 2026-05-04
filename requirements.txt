@@ -9,4 +9,4 @@ pytest
 pytest-asyncio
 httpx
 orjson
-mcp
+mcp[cli]

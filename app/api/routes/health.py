@@ -1,9 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from database.connection import Database
+from api.deps import verify_api_key
 
 router = APIRouter()
 
-@router.get("/health")
+@router.get("/health", dependencies=[Depends(verify_api_key)])
 async def health_check():
     status = {
         "status": "ok",

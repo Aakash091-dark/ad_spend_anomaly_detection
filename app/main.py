@@ -1,10 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 import uvicorn
 from database.connection import Database
 from database.setup import setup_database
 from api.routes import costs, anomalies, health
+from api.deps import verify_api_key
 
 load_dotenv()
 
@@ -34,7 +35,7 @@ app.include_router(costs.router, prefix="/api/v1", tags=["Costs"])
 app.include_router(anomalies.router, prefix="/api/v1", tags=["Anomalies"])
 app.include_router(health.router, prefix="/api/v1", tags=["Health"])
 
-@app.get("/")
+@app.get("/", dependencies=[Depends(verify_api_key)])
 async def root():
     return {"message": "Ad Spend Anomaly Detection API is running 🚀"}
 

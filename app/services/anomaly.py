@@ -2,7 +2,8 @@ def detect_anomaly(current_spend, prev_spends):
     if len(prev_spends) < 3:
         return None
 
-    avg = sum(prev_spends) / len(prev_spends)
+    avg = float(sum(prev_spends) / len(prev_spends))
+    current_spend = float(current_spend)
 
     # Spike
     if avg > 0 and current_spend > 2 * avg:

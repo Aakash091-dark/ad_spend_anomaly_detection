@@ -16,11 +16,12 @@ async def get_costs(campaign_id: str, start_date: str = None, end_date: str = No
     query = "SELECT * FROM campaign_costs WHERE campaign_id = $1"
     params = [campaign_id]
     
+    from datetime import date
     if start_date:
-        params.append(start_date)
+        params.append(date.fromisoformat(start_date))
         query += f" AND date >= ${len(params)}"
     if end_date:
-        params.append(end_date)
+        params.append(date.fromisoformat(end_date))
         query += f" AND date <= ${len(params)}"
         
     query += " ORDER BY date DESC"

@@ -1,3 +1,4 @@
+import json
 from database.connection import Database
 from services.anomaly import detect_anomaly
 
@@ -50,7 +51,7 @@ async def ingest_cost(data):
                 data.network,
                 anomaly_type,
                 severity,
-                {"current_spend": data.spend, "avg": sum(prev_spends)/len(prev_spends) if prev_spends else 0}
+                json.dumps({"current_spend": float(data.spend), "avg": float(sum(prev_spends)/len(prev_spends)) if prev_spends else 0})
             )
 
             return {
