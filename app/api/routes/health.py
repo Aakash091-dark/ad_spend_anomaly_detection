@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from database.connection import Database
 from api.deps import verify_api_key
 
 router = APIRouter()
 
 @router.get("/health", dependencies=[Depends(verify_api_key)])
-async def health_check():
+async def health_check(response: Response):
     status = {
         "status": "ok",
         "postgres": "disconnected",
@@ -28,5 +28,8 @@ async def health_check():
     except Exception as e:
         status["redis"] = f"error: {str(e)}"
         status["status"] = "error"
+        
+    if status["status"] == "error":
+        response.status_code = 503
         
     return status

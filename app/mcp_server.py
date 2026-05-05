@@ -155,7 +155,9 @@ async def acknowledge_anomaly(anomaly_id: int):
         )
 
         if result == "UPDATE 0":
-            return {"status": "not_found", "id": anomaly_id}
+            from mcp.shared.exceptions import McpError
+            from mcp.types import ErrorData
+            raise McpError(ErrorData(code=404, message=f"Anomaly {anomaly_id} not found"))
 
     if getattr(Database, "redis_client", None):
         keys = await Database.redis_client.keys("anomalies:*")
@@ -165,4 +167,21 @@ async def acknowledge_anomaly(anomaly_id: int):
     return {"status": "acknowledged", "id": anomaly_id}
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    import argparse
+    parser = argparse.ArgumentParser(description="MCP Server for Ad Spend Anomaly Detection")
+    parser.add_argument("--transport", default="stdio", choices=["stdio", "sse"], help="Transport to use (stdio or sse)")
+    parser.add_argument("--port", type=int, default=8000, help="Port to use for SSE transport")
+    args = parser.parse_args()
+
+    if args.transport == "stdio":
+        if sys.stdin.isatty():
+            print("Error: Cannot start MCP server in stdio mode from an interactive terminal.", file=sys.stderr)
+            print("This server expects JSON-RPC messages via stdin, which is typically provided by an MCP client.", file=sys.stderr)
+            print("To run for interactive testing or development, please use the MCP CLI or SSE transport:", file=sys.stderr)
+            print("  python mcp_server.py --transport sse", file=sys.stderr)
+            sys.exit(1)
+        mcp.run(transport="stdio")
+    else:
+        # SSE transport
+        print("Starting MCP server in SSE mode.", file=sys.stderr)
+        mcp.run(transport="sse")
